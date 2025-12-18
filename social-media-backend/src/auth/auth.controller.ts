@@ -1,0 +1,93 @@
+import { Controller, Get, Post, Body, Patch, UseGuards, Param, Delete, Res, Req, Query } from '@nestjs/common';
+import { AuthService } from './auth.service';
+import { CreateAuthDto } from './dto/create-auth.dto';
+import { UpdateAuthDto } from './dto/update-auth.dto';
+import { NameChangeAuthDto } from './dto/namechange-auth.dto';
+import { loginUserDto } from './dto/user-login-auth';
+import { AuthGuard } from 'src/guards/auth/auth.guard';
+
+@Controller('auth')
+export class AuthController {
+  constructor(private readonly authService: AuthService) {}
+
+  @Post('/register')
+  register(@Body() createAuthDto: CreateAuthDto) {
+    return this.authService.register(createAuthDto);
+  }
+
+  @Post('/login')
+  login(@Res({ passthrough: true }) response: Response, @Body() loginUserDto: loginUserDto) {
+    return this.authService.login(loginUserDto, response);
+  }
+
+  @Get('/me')
+  me(@Req() request: Request) {
+    return this.authService.me(request);
+  }
+
+  @UseGuards(AuthGuard)
+  @Post('/logout')
+  logout(@Res({ passthrough: true }) response: Response) {
+    return this.authService.logout(response);
+  }
+
+  // @Get()
+  // findAll() {
+  //   return this.authService.findAll();
+  // }
+
+  @UseGuards(AuthGuard)
+  @Get(':id')
+  getUserProfile(@Param('id') id: string) {
+    return this.authService.getUserProfile(+id);
+  }
+  @UseGuards(AuthGuard)
+  @Get()
+  getMyProfile(@Req() req: any) {
+    return this.authService.getUserProfile(req.user.id);
+  }
+
+  @UseGuards(AuthGuard)
+  @Post("follow/:id")
+  follow(@Req() req, @Param("id") targetUserId: number) {
+  return this.authService.followUser(req.user.id, targetUserId);
+}
+  @UseGuards(AuthGuard)
+  @Post("unfollow/:id")
+  unfollow(@Req() req, @Param("id") targetUserId: number) {
+  return this.authService.unfollowUser(req.user.id, targetUserId);
+}
+  @UseGuards(AuthGuard)
+  @Post("is-following/:id")
+  isFollowing(@Req() req, @Param("id") targetUserId: number) {
+  return this.authService.isFollowing(req.user.id, targetUserId);
+}
+
+@UseGuards(AuthGuard)
+@Get('users/:q')
+async searchUsers(@Param("q") query: string) {
+  return this.authService.searchUsers(query);
+}
+
+
+@UseGuards(AuthGuard)
+  @Patch('/nameChange')
+  nameChange(@Req() request: Request, @Body() nameChangeDto: NameChangeAuthDto) {
+    return this.authService.nameChange(nameChangeDto, request)
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.authService.findOne(+id);
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() updateAuthDto: UpdateAuthDto) {
+    return this.authService.update(+id, updateAuthDto);
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.authService.remove(+id);
+  }
+}
