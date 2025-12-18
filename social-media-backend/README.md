@@ -9,12 +9,6 @@ A **NestJS** based backend for the Social Media application. It provides a RESTf
 - **Docker** (optional, for running the database locally)
 - A running instance of the database (PostgreSQL recommended) – see the `docker-compose.yml` for a quick start.
 
-## Installation
-```bash
-# Clone the repository
-git clone <repo-url>
-cd social-media-backend
-
 # Install dependencies
 npm install
 ```
